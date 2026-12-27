@@ -1,20 +1,21 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const app = express();
 
 // Middleware
-app.use(cors());
 app.use(express.json());
-app.use(express.static(__dirname));
+// Only the web page files are public, not server.js or .env
+for (const file of ['index.html', 'script.js', 'style.css']) {
+    app.get(file === 'index.html' ? ['/', '/index.html'] : `/${file}`, (req, res) => {
+        res.sendFile(path.join(__dirname, file));
+    });
+}
 
 // MongoDB Connection
-mongoose.connect(process.env.MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-})
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/expense_tracker')
 .then(() => console.log('MongoDB connected'))
 .catch(err => console.log('MongoDB connection error:', err));
 
@@ -28,7 +29,7 @@ const expenseSchema = new mongoose.Schema({
     amount: {
         type: Number,
         required: true,
-        min: 0
+        min: 0.01
     },
     date: {
         type: Date,
@@ -47,6 +48,7 @@ const budgetSchema = new mongoose.Schema({
     amount: {
         type: Number,
         required: true,
+        min: 0,
         default: 0
     },
     updatedAt: {
@@ -132,7 +134,7 @@ app.post('/api/budget', async (req, res) => {
 });
 
 // Start Server
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5010;
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });

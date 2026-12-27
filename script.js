@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5010/api';
+const API_URL = '/api';
 
 const expenseForm = document.getElementById('expense-form');
 const expenseNameInput = document.getElementById('expense-name');
@@ -17,6 +17,21 @@ const progressText = document.getElementById('progress-text');
 let expenses = [];
 let budget = 0;
 
+// Text typed by the user must never run as HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Sends a request and returns the answer, or throws the server's error message
+async function request(url, options) {
+    const response = await fetch(`${API_URL}${url}`, options);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Something went wrong');
+    return data;
+}
+
 // Form submission
 expenseForm.addEventListener('submit', function(e) {
     e.preventDefault();
@@ -34,7 +49,7 @@ expenseForm.addEventListener('submit', function(e) {
 // Add expense to database
 async function addExpense(name, amount) {
     try {
-        const response = await fetch(`${API_URL}/expenses`, {
+        await request('/expenses', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -46,12 +61,10 @@ async function addExpense(name, amount) {
             })
         });
 
-        if (response.ok) {
-            expenseNameInput.value = '';
-            expenseAmountInput.value = '';
-            expenseNameInput.focus();
-            loadExpenses();
-        }
+        expenseNameInput.value = '';
+        expenseAmountInput.value = '';
+        expenseNameInput.focus();
+        loadExpenses();
     } catch (err) {
         console.error('Error adding expense:', err);
         alert('Failed to add expense');
@@ -61,13 +74,11 @@ async function addExpense(name, amount) {
 // Delete expense from database
 async function deleteExpense(id) {
     try {
-        const response = await fetch(`${API_URL}/expenses/${id}`, {
+        await request(`/expenses/${id}`, {
             method: 'DELETE'
         });
 
-        if (response.ok) {
-            loadExpenses();
-        }
+        loadExpenses();
     } catch (err) {
         console.error('Error deleting expense:', err);
         alert('Failed to delete expense');
@@ -77,8 +88,7 @@ async function deleteExpense(id) {
 // Load all expenses from database
 async function loadExpenses() {
     try {
-        const response = await fetch(`${API_URL}/expenses`);
-        expenses = await response.json();
+        expenses = await request('/expenses');
         updateUI();
     } catch (err) {
         console.error('Error loading expenses:', err);
@@ -88,8 +98,7 @@ async function loadExpenses() {
 // Load budget from database
 async function loadBudget() {
     try {
-        const response = await fetch(`${API_URL}/budget`);
-        const budgetData = await response.json();
+        const budgetData = await request('/budget');
         budget = budgetData.amount;
         budgetInput.value = budget > 0 ? budget : '';
         updateUI();
@@ -108,7 +117,7 @@ async function setBudget() {
     }
     
     try {
-        const response = await fetch(`${API_URL}/budget`, {
+        await request('/budget', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -116,11 +125,9 @@ async function setBudget() {
             body: JSON.stringify({ amount: budgetValue })
         });
 
-        if (response.ok) {
-            budget = budgetValue;
-            budgetInput.value = '';
-            updateUI();
-        }
+        budget = budgetValue;
+        budgetInput.value = '';
+        updateUI();
     } catch (err) {
         console.error('Error setting budget:', err);
         alert('Failed to set budget');
@@ -149,7 +156,7 @@ function updateUI() {
             const li = document.createElement('li');
             li.innerHTML = `
                 <div class="expense-info">
-                    <span>${expense.name}</span>
+                    <span>${escapeHtml(expense.name)}</span>
                     <span class="expense-date">${dateString}</span>
                 </div>
                 <span class="expense-amount">₹${expense.amount.toFixed(2)}</span>
@@ -166,7 +173,7 @@ function updateUI() {
     // Calculate remaining budget
     const remaining = budget - total;
     const remainingColor = remaining < 0 ? '#d9534f' : '#c4682f';
-    remainingStatDisplay.textContent = `₹${Math.abs(remaining).toFixed(2)}`;
+    remainingStatDisplay.textContent = `${remaining < 0 ? '-' : ''}₹${Math.abs(remaining).toFixed(2)}`;
     remainingStatDisplay.style.color = remainingColor;
     
     // Update progress bar

@@ -2,17 +2,17 @@
 
 ## Project Structure
 ```
-expess_tracker/
+Expense_Tracker/
 ├── index.html         (Frontend)
 ├── script.js          (Frontend - Updated to use API)
 ├── style.css          (Styling)
 ├── server.js          (Node.js Express backend)
 ├── package.json       (Dependencies)
-└── .env               (Configuration)
+└── .env.example       (Copy to .env)
 ```
 
 ## Prerequisites
-- Node.js (v14 or higher)
+- Node.js (v20 or higher)
 - MongoDB (local or cloud instance)
 
 ## Setup Instructions
@@ -32,9 +32,10 @@ expess_tracker/
   ```
 
 ### 2. Install Dependencies
-Navigate to your project folder and run:
+In your project folder, run:
 ```bash
 npm install
+cp .env.example .env
 ```
 
 ### 3. Start the Server
@@ -42,16 +43,16 @@ npm install
 npm start
 ```
 
-Server will run on `http://localhost:5000`
+Server will run on `http://localhost:5010`
 
 You should see:
 ```
 MongoDB connected
-Server running on http://localhost:5000
+Server running on http://localhost:5010
 ```
 
-### 4. Open Frontend
-Open `index.html` in your browser (or use Live Server extension)
+### 4. Open the App
+Open `http://localhost:5010` in your browser
 
 ## API Endpoints
 
@@ -90,9 +91,5 @@ Open `index.html` in your browser (or use Live Server extension)
 - Verify connection string in `.env`
 - Check firewall settings
 
-**"CORS error"**
-- CORS is enabled in server.js
-- Make sure you're accessing through localhost
-
-**"Port 5000 already in use"**
+**"Port 5010 already in use"**
 - Change PORT in `.env` to another port (e.g., 3000)
